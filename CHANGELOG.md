@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## 1.1.0 - 2026-12-19
+
+- 3D Canvas board: every CAT crosshair now works in 3D. While the 3D view is active, the crosshair is replaced by Foundry's native placement circle. This covers summons such as Manifest Echo, displacement such as Crusher's push, and teleports.
+- The 3D placement snaps like the token that will be placed: odd-sized tokens snap to the cell centre and even-sized tokens to the vertex. Hold Shift to place freely.
+- The 3D placement keeps CAT's checks: maximum range, occupied spaces and each feature's own validity rules. A refused point shows a warning and cancels the action.
+- The 2D board is unchanged and still uses CAT's crosshair.
+
 ## 1.0.0 - 2026-12-19
 
 Breaking: this release targets D&D5e 6.1 and no longer runs on D&D5e 5.3.

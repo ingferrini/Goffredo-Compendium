@@ -16,6 +16,10 @@
       "NoUnleashUses": "You have no uses of Unleash Incarnation remaining.",
       "OutOfRange": "The target is out of reach from the echo's position."
     },
+    "Crosshair3d": {
+      "OutOfRange": "That point is out of range.",
+      "Invalid": "That space is occupied or not valid."
+    },
     "Compatibility": {
       "Title": "Goffredo's Automation Compendium",
       "Missing": "Required automation modules are missing or incompatible: {modules}."

@@ -27,6 +27,7 @@ import {registerReactionQueries} from './reactions/prompt.mjs';
 import {registerReactionUsage} from './reactions/usage.mjs';
 import {registerTransientSweep} from './shared/transient.mjs';
 import {compatibilityIssues, registerAll} from './registry.mjs';
+import {installCrosshair3d} from './platform/crosshair-3d.mjs';
 import {registerPresentationControl, registerPresentations, registerPresentationSettings} from './presentations/controller.mjs';
 import {registerEnvironmentalControl, registerEnvironmentalModuleApi, sequencerAvailable} from './environmental-effects/index.mjs';
 import {createEnvironmentalRuntime} from './environmental-effects/runtime.mjs';
@@ -77,6 +78,7 @@ Hooks.once('catReady', () => {
     return;
   }
   registerAll(api, automations);
+  installCrosshair3d(globalThis.cat?.utils?.crosshairUtils);
   console.info(`${MODULE_ID} | CAT automations registered`);
 });
 

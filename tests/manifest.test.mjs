@@ -8,7 +8,7 @@ test('module manifest declares the supported Foundry stack and public packs', as
   const manifest = JSON.parse(await readFile(manifestUrl, 'utf8'));
 
   assert.equal(manifest.id, 'goffredo-compendium');
-  assert.equal(manifest.version, '1.0.0');
+  assert.equal(manifest.version, '1.1.0');
   assert.deepEqual(manifest.compatibility, {
     minimum: '14',
     verified: '14.371',
@@ -50,6 +50,6 @@ test('module manifest declares the supported Foundry stack and public packs', as
   );
   assert.equal(
     manifest.download,
-    'https://github.com/ingferrini/Goffredo-Compendium/releases/download/v1.0.0/goffredo-compendium.zip'
+    'https://github.com/ingferrini/Goffredo-Compendium/releases/download/v1.1.0/goffredo-compendium.zip'
   );
 });
