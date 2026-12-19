@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## 1.2.0 - 2026-12-20
+
+- Manifest Echo on the 2D board: the echo now wears a light lingering smoke. One plume sits on each corner of the token and is turned toward its centre. The smoke starts when the echo appears, follows it when it moves or swaps places, and ends when the echo is dismissed. The token's own look is unchanged.
+- The smoke uses JB2A files that ship with both the free and the Patreon module.
+- The 3D board keeps the particle smoke added in 1.0.0.
+
 ## 1.1.0 - 2026-12-19
 
 - 3D Canvas board: every CAT crosshair now works in 3D. While the 3D view is active, the crosshair is replaced by Foundry's native placement circle. This covers summons such as Manifest Echo, displacement such as Crusher's push, and teleports.

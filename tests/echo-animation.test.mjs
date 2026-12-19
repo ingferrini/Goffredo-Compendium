@@ -35,7 +35,8 @@ function deps({patreon = false} = {}) {
     }
   });
   const modules = new Map([['jb2a_patreon', {active: patreon}], ['JB2A_DnD5e', {active: true}]]);
-  return {played, deps: {Sequence, modules, wait: async () => {}}};
+  const ended = [];
+  return {played, ended, deps: {Sequence, modules, wait: async () => {}, endEffects: filter => ended.push(filter)}};
 }
 
 function token() {
@@ -75,8 +76,15 @@ test('the echo is placed invisible, then appears on scorched ground in a burst o
   assert.deepEqual(played, [[
     'modules/JB2A_DnD5e/Library/Generic/Fire/ScorchedEarth_01_Black_800x800.webm',
     'modules/JB2A_DnD5e/Library/Generic/Smoke/SmokePuff01_01_Regular_Grey_400x400.webm'
-  ]]);
+  ], Array(4).fill('modules/JB2A_DnD5e/Library/Generic/Smoke/SmokePlumesLoop01_01_Regular_Grey_400x400.webm')]);
   assert.equal(placed.alpha, 1);
+});
+
+test('the echo leaves its lingering smoke behind when dismissed', async () => {
+  const {ended, deps: d} = deps();
+  const leaving = token();
+  await echoAnimationData(d).macros.preRemove({}, leaving);
+  assert.deepEqual(ended, [{name: 'goffredo-compendium.echoSmoke', object: leaving}]);
 });
 
 test('the echo leaves in a puff of ash', async () => {
