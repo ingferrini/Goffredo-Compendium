@@ -210,15 +210,16 @@ test('module lifecycle registers Manifest Echo with CAT and installs movement on
   };
   globalThis.game = {
     modules: new Map([
-      ['midi-qol', {active: true, version: '14.0.12'}],
-      ['dae', {active: true, version: '14.0.14'}],
-      ['cat', {active: true, version: '0.0.8'}]
+      ['midi-qol', {active: true, version: '14.7.3'}],
+      ['dae', {active: true, version: '14.6.12'}],
+      ['cat', {active: true, version: '0.1.14'}]
     ])
   };
   globalThis.cat = {api: {
     registerFnMacro(data) { catCalls.push(['macro', data]); },
     registerSourceName(...args) { catCalls.push(['source', ...args]); },
-    registerAutomationModule(...args) { catCalls.push(['module', ...args]); }
+    registerAutomationModule(...args) { catCalls.push(['module', ...args]); },
+    registerAnimation(data) { catCalls.push(['animation', data]); }
   }};
 
   try {
@@ -228,6 +229,7 @@ test('module lifecycle registers Manifest Echo with CAT and installs movement on
 
     assert.ok(catCalls.some(([type, data]) => type === 'macro' && data.identifier === 'manifest-echo'));
     assert.ok(catCalls.some(([type, data]) => type === 'macro' && data.identifier === 'unleash-incarnation'));
+    assert.ok(catCalls.some(([type, data]) => type === 'animation' && data.identifier === 'echoAshes'));
     // Echo movement budget + the shared reaction engine.
     assert.equal(movementHooks.filter(([name]) => name === 'moveToken').length, 2);
   } finally {

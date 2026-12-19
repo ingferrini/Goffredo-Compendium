@@ -1,4 +1,5 @@
 import {MODULE_ID, MODULE_TITLE, REQUIRED_MODULES} from './constants.mjs';
+import {registerEchoAnimation} from './echo-knight/echo-animation.mjs';
 
 function versionParts(version) {
   return String(version ?? '0').split(/[.-]/).map(part => Number.parseInt(part, 10) || 0);
@@ -49,5 +50,6 @@ export function registerAutomationSource(catApi) {
 export function registerAll(catApi, entries) {
   registerFunctionMacros(catApi, entries);
   registerAutomationSource(catApi);
+  registerEchoAnimation(catApi);
 }
 

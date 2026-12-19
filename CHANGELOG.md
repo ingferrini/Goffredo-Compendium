@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here.
 
+## 1.0.0 - 2026-12-19
+
+Breaking: this release targets D&D5e 6.1 and no longer runs on D&D5e 5.3.
+
+- Compatibility: Foundry 14.371, D&D5e 6.1.0 to 6.1.x, Midi-QOL 14.7.2+, DAE 14.6.11+, CAT 0.1.14+.
+- Manifest Echo: the echo never counts as a flanker, so it no longer grants advantage through Midi-QOL's optional flanking rule.
+- Manifest Echo on the 3D Canvas board: the echo wears its owner's current 3D miniature wrapped in light grey smoke. The 2D board is unchanged.
+- Manifest Echo: the echo appears on scorched ground in a burst of smoke and leaves in a puff of ash. Swapping places plays the ash effect on both tokens before they teleport.
+- Manifest Echo: the echo's AC is now an override, so D&D5e 6 cannot recalculate it. Its senses are copied from the owner's base data.
+- Manifest Echo: swapping places now moves the echo with a displacement movement action.
+
 ## 0.11.4 - 2026-11-06
 
 - Added independent activation and lingering coverage controls to compensate for transparent padding in Sequencer media.

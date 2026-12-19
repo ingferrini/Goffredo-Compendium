@@ -144,6 +144,7 @@ function actionDependencies(context, {selection, distance = 30, echoDistance = 5
         }
       },
       notify: key => calls.push(['notify', key]),
+      playSwapEffect: async tokens => calls.push(['swapEffect', tokens]),
       tokenUtils: {
         getDistance() { return distance; },
         async moveToken(token, waypoints, options) {
@@ -214,9 +215,22 @@ test('swap exchanges horizontal and vertical positions and records a fixed 15-fo
   const moves = calls.filter(([type]) => type === 'move');
   assert.equal(moves.length, 2);
   assert.deepEqual(moves[0][2], [{x: 500, y: 600, elevation: 20, action: 'displace'}]);
-  assert.deepEqual(moves[1][2], [{x: 100, y: 200, elevation: 0, action: 'catForce'}]);
+  assert.deepEqual(moves[1][2], [{x: 100, y: 200, elevation: 0, action: 'displace'}]);
   assert.equal(moves[0][3].goffredoCompendium.ignoreEchoMovement, true);
   assert.equal(moves[1][3].goffredoCompendium.ignoreEchoMovement, true);
+});
+
+test('swap plays the ash effect on both tokens before they teleport', async () => {
+  const context = actorContext();
+  await context.actor.setFlag('goffredo-compendium', 'echo', {tokenUuid: context.echoToken.uuid});
+  const {calls, deps} = actionDependencies(context);
+
+  await actions.swapWithEcho({workflow: context.workflow}, deps);
+
+  const effectIndex = calls.findIndex(([type]) => type === 'swapEffect');
+  assert.ok(effectIndex >= 0);
+  assert.deepEqual(calls[effectIndex][1], [context.workflow.token.document, context.echoToken]);
+  assert.ok(effectIndex < calls.findIndex(([type]) => type === 'move'));
 });
 
 test('swap never blocks on spent movement', async () => {

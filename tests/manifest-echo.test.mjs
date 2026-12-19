@@ -25,6 +25,7 @@ function context() {
     height: 1,
     disposition: 1,
     texture: {src: 'ash.webp'},
+    flags: {'levels-3d-preview': {model3d: 'goliath.glb', scale: 1.2}},
     parent: {id: 'scene'}
   };
   return {
@@ -101,13 +102,21 @@ test('summon builds a one-hp echo from the current owner and places it within 15
   assert.equal(result.token.uuid, 'Scene.scene.Token.echo');
   const create = calls.find(([type]) => type === 'create')[1];
   assert.equal(create.name, 'Echo of Ash');
+  assert.deepEqual(create.animation, {source: 'goffredo-compendium', identifier: 'echoAshes'});
   // CAT merges updates straight into the actor data, so they must be actor-shaped.
   assert.equal(create.updates.actor, undefined);
   assert.equal(create.updates.token, undefined);
-  assert.equal(create.updates.system.attributes.ac.flat, 18);
+  assert.equal(create.updates.system.attributes.ac.override, 18);
   assert.equal(create.updates.system.attributes.hp.value, 1);
   assert.equal(create.updates.system.traits.size, 'med');
   assert.equal(create.updates.prototypeToken.texture.src, 'ash.webp');
+  // The echo is an image, not a threat: Midi must never count it as a flanker.
+  assert.equal(create.updates.flags['midi-qol'].canFlank, 'false');
+  // In 3D the echo wears the owner's current miniature, wrapped in light smoke; 2D ignores these flags.
+  const board3d = create.updates.prototypeToken.flags['levels-3d-preview'];
+  assert.equal(board3d.model3d, 'goliath.glb');
+  assert.equal(board3d.scale, 1.2);
+  assert.equal(board3d.ParticleType, 'smokecloud');
   assert.deepEqual(calls.find(([type]) => type === 'place').slice(1), [15, {token: workflow.token.document}]);
   assert.equal(actor.getFlag('goffredo-compendium', 'echo').tokenUuid, 'Scene.scene.Token.echo');
   assert.equal(result.token.getFlag('goffredo-compendium', 'echo').ownerActorUuid, actor.uuid);

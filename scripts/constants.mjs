@@ -10,9 +10,9 @@ export const PACKS = Object.freeze({
 });
 
 export const REQUIRED_MODULES = Object.freeze([
-  {id: 'midi-qol', minimum: '14.0.12'},
-  {id: 'dae', minimum: '14.0.14'},
-  {id: 'cat', minimum: '0.0.8'}
+  {id: 'midi-qol', minimum: '14.7.2'},
+  {id: 'dae', minimum: '14.6.11'},
+  {id: 'cat', minimum: '0.1.14'}
 ]);
 
 export const FLAGS = Object.freeze({

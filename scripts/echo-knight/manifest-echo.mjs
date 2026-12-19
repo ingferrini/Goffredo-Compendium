@@ -14,6 +14,7 @@ import {forceTokenOrigin} from '../shared/foundry.mjs';
 import {markTransient, withTimeout} from '../shared/transient.mjs';
 import {echoArmorClass, shouldDismissEcho} from './rules.mjs';
 import {moveEchoVertically} from './movement.mjs';
+import {ECHO_ANIMATION, playSwapEffect} from './echo-animation.mjs';
 import {clearEchoState, createEchoState, getEchoState, setEchoState} from './state.mjs';
 
 // CAT dialogs render strings verbatim, so localize keys before handing them over.
@@ -32,6 +33,7 @@ const defaultDeps = {
     once: (...args) => globalThis.Hooks.once(...args)
   },
   notify: key => globalThis.ui?.notifications?.warn(globalThis.game?.i18n?.localize?.(key) ?? key),
+  playSwapEffect: tokens => playSwapEffect(tokens),
   summonUtils,
   tokenUtils: withMoveToken(tokenUtils),
   workflowUtils
@@ -144,6 +146,22 @@ export function echoAbilities(ownerAbilities = {}) {
   }));
 }
 
+// 3D Canvas: the echo copies the owner's current miniature and wears light smoke (the 2D board ignores these flags).
+const CANVAS_3D = 'levels-3d-preview';
+const ECHO_SMOKE = Object.freeze({
+  ParticleType: 'smokecloud',
+  ParticleColor: '#9a9a9a',
+  ParticleColor2: '#3a3a3a',
+  ParticleIntensity: 1,
+  ParticleScale: 1,
+  ParticlePosition: 'surface'
+});
+
+function echo3dFlags(token, actor) {
+  const owner = token.flags?.[CANVAS_3D] ?? actor.prototypeToken?.flags?.[CANVAS_3D] ?? {};
+  return {...globalThis.structuredClone(owner), ...ECHO_SMOKE};
+}
+
 // CAT merges these updates straight into the source actor data, so they are
 // actor-shaped; the placed token comes from the linked prototype token.
 export function summonUpdates(workflow, name) {
@@ -155,18 +173,21 @@ export function summonUpdates(workflow, name) {
     system: {
       abilities: echoAbilities(actor.system.abilities),
       attributes: {
-        ac: {calc: 'flat', flat: echoArmorClass(actor.system.attributes.prof)},
+        ac: {override: echoArmorClass(actor.system.attributes.prof)},
         hp: {value: 1, max: 1},
-        senses: actor.system.attributes.senses
+        senses: globalThis.structuredClone(actor._source?.system?.attributes?.senses ?? actor.system.attributes.senses)
       },
       traits: {size: actor.system.traits.size}
     },
+    // An image, not a threat: Midi's flanking skips any ally whose canFlank evaluates false.
+    flags: {'midi-qol': {canFlank: 'false'}},
     prototypeToken: {
       name,
       width: token.width,
       height: token.height,
       sight: actor.prototypeToken.sight,
-      texture: {src: tokenImage}
+      texture: {src: tokenImage},
+      flags: {[CANVAS_3D]: echo3dFlags(token, actor)}
     }
   };
 }
@@ -206,6 +227,7 @@ export async function summonEcho({item, workflow}, deps = defaultDeps) {
     disposition: workflow.token.document.disposition,
     parent: marker,
     sourceDocument: item,
+    animation: ECHO_ANIMATION,
     updates: summonUpdates(workflow, name)
   });
   if (!summon) {
@@ -316,6 +338,8 @@ export async function swapWithEcho({workflow}, deps = defaultDeps) {
     return false;
   }
   console.info(`${MODULE_ID} | swap`, {ownerDestination, echoDestination});
+  // Effects first, anchored where the tokens stand; then both teleport at once.
+  await deps.playSwapEffect([ownerToken, echoToken]);
 
   const commonOptions = {
     constrainOptions: {ignoreCost: true, ignoreWalls: true},
@@ -330,7 +354,7 @@ export async function swapWithEcho({workflow}, deps = defaultDeps) {
     ),
     deps.tokenUtils.moveToken(
       echoToken,
-      [{...echoDestination, action: 'catForce'}],
+      [{...echoDestination, action: 'displace'}],
       commonOptions
     )
   ]);

@@ -9,9 +9,9 @@ import {
 
 function liveModules(overrides = {}) {
   const defaults = {
-    'midi-qol': {active: true, version: '14.0.12'},
-    dae: {active: true, version: '14.0.14'},
-    cat: {active: true, version: '0.0.8'}
+    'midi-qol': {active: true, version: '14.7.3'},
+    dae: {active: true, version: '14.6.12'},
+    cat: {active: true, version: '0.1.14'}
   };
   const modules = {...defaults, ...overrides};
   return new Map(Object.entries(modules));
@@ -30,7 +30,7 @@ test('compatibility guard reports missing, inactive, and old modules', () => {
   modules.delete('cat');
 
   assert.deepEqual(compatibilityIssues(modules), [
-    {id: 'midi-qol', reason: 'version', minimum: '14.0.12', actual: '14.0.11'},
+    {id: 'midi-qol', reason: 'version', minimum: '14.7.2', actual: '14.0.11'},
     {id: 'dae', reason: 'inactive'},
     {id: 'cat', reason: 'missing'}
   ]);
