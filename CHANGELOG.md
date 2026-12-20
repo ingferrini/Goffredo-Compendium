@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here.
 
+## 1.3.0 - 2026-12-20
+
+- Environmental Effect Studio on the 3D Canvas board: the activation animation now shows in 3D. It plays at the centre of the placed area, on the picked surface, sized to the area and its coverage, with a short glow, light flash and camera shake from 3D Canvas.
+- Every client sees the effect when it is executed. The canvas preview shows only on the GM's screen.
+- Cones and lines play from the centre of the area. Lingering animations and the area outline stay 2D only. Whole-scene effects are not shown in 3D.
+- The 2D board is unchanged.
+
 ## 1.2.0 - 2026-12-20
 
 - Manifest Echo on the 2D board: the echo now wears a light lingering smoke. One plume sits on each corner of the token and is turned toward its centre. The smoke starts when the echo appears, follows it when it moves or swaps places, and ends when the echo is dismissed. The token's own look is unchanged.

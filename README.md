@@ -125,6 +125,8 @@ At execution time the Studio asks for the damage formula and type, an optional s
 
 Damage and saving throws run through a hidden technical actor and a normal Midi-QOL workflow, preserving the table's Midi configuration. Conditions use Foundry's standard statuses. Visuals use Sequencer's public database. Activation and optional lingering animations have separate compact previews that update immediately without saving. Their independent **coverage** percentages enlarge only the visible media, compensating for transparent padding without changing the mechanical area. When persistence is enabled, **Show exact area outline** adds a player-visible, unfilled outline to the same Sequencer effect. The activation plays once and the lingering animation remains; if no lingering path is set, the activation remains for backward compatibility. Canvas previews reproduce coverage and outline without persisting them, while removing the executed effect from Sequencer's Effect Manager removes both its animation and outline. The module does not copy or bundle Sequencer/JB2A artwork.
 
+On the 3D Canvas board, Sequencer effects are not drawn, so the activation animation also plays through 3D Canvas's particle system, at the centre and surface of the placed area and sized to it. Cones and lines play from the centre of the area. Lingering animations, the area outline and whole-scene effects stay 2D only.
+
 ## Development
 
 ```bash

@@ -33,7 +33,7 @@ test('places an ephemeral v14 region and returns its bounds for animations', asy
   assert.deepEqual(calls[0][1], {create: false});
   assert.equal(area.region, region);
   assert.deepEqual(area.location, {
-    x: 250, y: 300, width: 300, height: 200,
+    x: 250, y: 300, width: 300, height: 200, elevation: 0,
     outline: [{type: 'circle', options: {radius: 100}}]
   });
 });

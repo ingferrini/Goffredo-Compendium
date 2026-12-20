@@ -6,6 +6,7 @@ import {createPresetMacro, deletePresetMacro, discoverPresets, duplicatePresetMa
 import {buildEnvironmentalItemData, ensureEnvironmentalActor, resolveEnvironmentalWorkflow} from './midi.mjs';
 import {normalizePreset, validateMechanics, validatePreset} from './model.mjs';
 import {assertAnimation, listAnimationPaths, openEffectManager, playEffect, previewEffect, searchAnimationPaths} from './sequencer.mjs';
+import {play3dEffect} from './effect-3d.mjs';
 import {createEffectStudioClass, parseMechanicsForm, parsePresetForm, renderMechanicsDialog} from './studio.mjs';
 import {collectSceneTokens, collectTemplateTokens, filterAudience, sceneArea} from './targeting.mjs';
 
@@ -72,6 +73,13 @@ export function buildRegionPlacementData(placement, dimensions, user) {
   };
 }
 
+// The picked surface on the 3D board; 0 on the 2D board, where the temporary Region is unbounded.
+export function regionElevation(region) {
+  const {bottom, top} = region?.elevation ?? {};
+  if (Number.isFinite(bottom) && Number.isFinite(top)) return (bottom + top) / 2;
+  return Number.isFinite(bottom) ? bottom : 0;
+}
+
 export async function placeTemplate(placement) {
   const regionData = buildRegionPlacementData(placement, globalThis.canvas.dimensions, globalThis.game.user);
   const region = await globalThis.canvas.regions.placeRegion(regionData, {create: false});
@@ -85,6 +93,7 @@ export async function placeTemplate(placement) {
       y: bounds.y + bounds.height / 2,
       width: bounds.width,
       height: bounds.height,
+      elevation: regionElevation(region),
       outline: regionOutline(region, bounds)
     }
   };
@@ -164,7 +173,10 @@ export function createEnvironmentalRuntime() {
       chooseTargets,
       validateMechanics,
       assertAnimation: path => assertAnimation(database, path),
-      playEffect: (value, location) => playEffect(value, location),
+      playEffect: async (value, location) => {
+        play3dEffect(value, location);
+        await playEffect(value, location);
+      },
       resolveMidi: async ({mechanics, targets}) => resolveEnvironmentalWorkflow({itemData: buildEnvironmentalItemData(mechanics), actor: sourceActor, targets}),
       applyConditions: (tokens, condition, duration) => applyConditionToTokens(tokens, condition, duration),
       saveMechanics: async (id, mechanics) => {
@@ -240,7 +252,10 @@ export function createEnvironmentalRuntime() {
         if (!placement) return;
         const area = placement.mode === 'scene' ? sceneArea(globalThis.canvas.scene) : await placeTemplate(placement);
         if (!area) return;
-        try { await previewEnvironmentalEffect(current, area.location, {assertAnimation: path => assertAnimation(database, path), previewEffect: (value, location) => previewEffect(value, location)}); }
+        try { await previewEnvironmentalEffect(current, area.location, {assertAnimation: path => assertAnimation(database, path), previewEffect: async (value, location) => {
+          play3dEffect(value, location, {broadcast: false});
+          await previewEffect(value, location);
+        }}); }
         finally { await area.template?.delete?.(); }
       }
     }
